@@ -1,0 +1,8 @@
+{
+  "best_validation_model": "perceptron_64x64x3",
+  "deployment_model": "cnn_128x128x3",
+  "seed": 42,
+  "train_images": 210,
+  "val_images": 45,
+  "test_images": 45
+}

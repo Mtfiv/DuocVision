@@ -1,0 +1,195 @@
+{
+  "Sujeto_01": {
+    "precision": 0.3333333333333333,
+    "recall": 1,
+    "f1-score": 0.5,
+    "support": 1
+  },
+  "Sujeto_02": {
+    "precision": 0,
+    "recall": 0,
+    "f1-score": 0,
+    "support": 2
+  },
+  "Sujeto_03": {
+    "precision": 1,
+    "recall": 1,
+    "f1-score": 1,
+    "support": 2
+  },
+  "Sujeto_04": {
+    "precision": 1,
+    "recall": 1,
+    "f1-score": 1,
+    "support": 2
+  },
+  "Sujeto_05": {
+    "precision": 1,
+    "recall": 1,
+    "f1-score": 1,
+    "support": 1
+  },
+  "Sujeto_06": {
+    "precision": 1,
+    "recall": 1,
+    "f1-score": 1,
+    "support": 1
+  },
+  "Sujeto_07": {
+    "precision": 0.4,
+    "recall": 1,
+    "f1-score": 0.5714285714285714,
+    "support": 2
+  },
+  "Sujeto_08": {
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1-score": 0.5,
+    "support": 2
+  },
+  "Sujeto_09": {
+    "precision": 1,
+    "recall": 1,
+    "f1-score": 1,
+    "support": 1
+  },
+  "Sujeto_10": {
+    "precision": 1,
+    "recall": 1,
+    "f1-score": 1,
+    "support": 1
+  },
+  "Sujeto_11": {
+    "precision": 1,
+    "recall": 1,
+    "f1-score": 1,
+    "support": 2
+  },
+  "Sujeto_12": {
+    "precision": 0,
+    "recall": 0,
+    "f1-score": 0,
+    "support": 1
+  },
+  "Sujeto_13": {
+    "precision": 1,
+    "recall": 1,
+    "f1-score": 1,
+    "support": 1
+  },
+  "Sujeto_14": {
+    "precision": 0,
+    "recall": 0,
+    "f1-score": 0,
+    "support": 1
+  },
+  "Sujeto_15": {
+    "precision": 0.6666666666666666,
+    "recall": 1,
+    "f1-score": 0.8,
+    "support": 2
+  },
+  "Sujeto_16": {
+    "precision": 0.5,
+    "recall": 1,
+    "f1-score": 0.6666666666666666,
+    "support": 1
+  },
+  "Sujeto_17": {
+    "precision": 1,
+    "recall": 1,
+    "f1-score": 1,
+    "support": 1
+  },
+  "Sujeto_18": {
+    "precision": 1,
+    "recall": 1,
+    "f1-score": 1,
+    "support": 1
+  },
+  "Sujeto_19": {
+    "precision": 1,
+    "recall": 1,
+    "f1-score": 1,
+    "support": 2
+  },
+  "Sujeto_20": {
+    "precision": 1,
+    "recall": 0.5,
+    "f1-score": 0.6666666666666666,
+    "support": 2
+  },
+  "Sujeto_21": {
+    "precision": 1,
+    "recall": 0.5,
+    "f1-score": 0.6666666666666666,
+    "support": 2
+  },
+  "Sujeto_22": {
+    "precision": 1,
+    "recall": 1,
+    "f1-score": 1,
+    "support": 2
+  },
+  "Sujeto_23": {
+    "precision": 1,
+    "recall": 1,
+    "f1-score": 1,
+    "support": 2
+  },
+  "Sujeto_24": {
+    "precision": 1,
+    "recall": 1,
+    "f1-score": 1,
+    "support": 1
+  },
+  "Sujeto_25": {
+    "precision": 1,
+    "recall": 1,
+    "f1-score": 1,
+    "support": 1
+  },
+  "Sujeto_26": {
+    "precision": 1,
+    "recall": 1,
+    "f1-score": 1,
+    "support": 2
+  },
+  "Sujeto_27": {
+    "precision": 1,
+    "recall": 0.5,
+    "f1-score": 0.6666666666666666,
+    "support": 2
+  },
+  "Sujeto_28": {
+    "precision": 1,
+    "recall": 1,
+    "f1-score": 1,
+    "support": 1
+  },
+  "Sujeto_29": {
+    "precision": 1,
+    "recall": 1,
+    "f1-score": 1,
+    "support": 1
+  },
+  "Sujeto_30": {
+    "precision": 1,
+    "recall": 0.5,
+    "f1-score": 0.6666666666666666,
+    "support": 2
+  },
+  "accuracy": 0.8,
+  "macro avg": {
+    "precision": 0.8133333333333332,
+    "recall": 0.8166666666666667,
+    "f1-score": 0.7901587301587302,
+    "support": 45
+  },
+  "weighted avg": {
+    "precision": 0.8214814814814815,
+    "recall": 0.8,
+    "f1-score": 0.7831746031746031,
+    "support": 45
+  }
+}

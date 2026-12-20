@@ -1,0 +1,6 @@
+mediapipe>=0.10.20,<0.11
+streamlit>=1.35
+opencv-python>=4.8
+pillow>=10
+numpy>=1.26
+requests>=2.31

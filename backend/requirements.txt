@@ -1,0 +1,8 @@
+tensorflow>=2.16,<2.22
+numpy>=1.26,<3
+Pillow>=10
+scikit-learn>=1.4
+matplotlib>=3.8
+fastapi>=0.115
+uvicorn>=0.30
+pydantic>=2

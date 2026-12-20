@@ -1,0 +1,48 @@
+# Dependencias y Entornos
+node_modules/
+.expo/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# DATOS SENSIBLES, BIOMETRICOS Y BASES DE DATOS (Proteccion de privacidad)
+backend/data/
+data/
+sujetos.csv
+*.db
+*.sqlite
+*.sqlite3
+*.jpg
+*.jpeg
+*.png
+*.zip
+*.rar
+backend/artifacts/muestras_*.png
+
+# Modelos biometricos entrenados con rostros reales (excluidos por privacidad)
+*.keras
+backend/artifacts/*.tflite
+offline_app/models/modelo_*.tflite
+backend/artifacts/modelo_vit_eft/
+
+# Permitir unicamente graficos anonimizados de evaluacion y assets de app movil
+!backend/artifacts/12_accuracy.png
+!backend/artifacts/12_loss.png
+!backend/artifacts/eft_comparacion_modelos.png
+!backend/artifacts/eft_vit_confusion.png
+!backend/artifacts/eft_vit_curvas.png
+!backend/artifacts/eft_vit_umbral.png
+!backend/artifacts/matriz_confusion_test.png
+!backend/artifacts/v2_confusion.png
+!backend/artifacts/v2_curvas.png
+!mobile/assets/*.png
+
+# Documentos academicos excluidos del repositorio publico
+Informe_*
+Presentacion_*
+*.docx
+*.pptx
+
+# Entorno y secretos
+.env

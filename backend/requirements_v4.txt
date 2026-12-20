@@ -1,0 +1,10 @@
+# Instalar junto a requirements_facial.txt de la versión v3
+streamlit>=1.35
+mediapipe>=0.10.20,<0.11
+opencv-python>=4.8
+pillow>=10
+numpy>=1.26
+pandas>=2
+# Detector opcional de accesorios (descarga de pesos en primera ejecución)
+transformers>=4.46,<5
+torch>=2.3

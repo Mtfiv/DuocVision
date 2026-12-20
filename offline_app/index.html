@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#06101E">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="duocVision">
+  <link rel="manifest" href="./manifest.json">
+  <title>duocVision</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: #06101E; color: #F8FAFC;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0; padding: 16px 18px 36px 18px; max-width: 480px; margin-inline: auto;
+    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 11px; background: #006CB5;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 15px; color: #fff;
+    }
+    .app-title { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
+    .status-line { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #94A3B8; margin-top: 2px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #FBBF24; }
+    .dot.ok { background: #34D399; }
+    .dot.err { background: #F87171; }
+    .install-pill {
+      display: none; background: #006CB5; color: #fff; border: none;
+      padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .scanner {
+      width: 100%; aspect-ratio: 1 / 1; border-radius: 22px; background: #0D1C30;
+      border: 1.5px solid #1E3A5F; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; position: relative; cursor: pointer; margin-bottom: 14px;
+    }
+    .scanner img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .empty { text-align: center; padding: 20px; }
+    .scan-ico {
+      width: 76px; height: 76px; border-radius: 22px; background: #132A47;
+      display: flex; align-items: center; justify-content: center; font-size: 34px; margin: 0 auto 12px auto;
+    }
+    .empty-title { font-size: 17px; font-weight: 700; color: #F8FAFC; }
+    .empty-sub { font-size: 12px; color: #64748B; margin-top: 4px; }
+    .crop-mini {
+      position: absolute; right: 10px; bottom: 10px; width: 64px; height: 64px;
+      border-radius: 12px; border: 2px solid #5FDEDF; background: #000; display: none;
+    }
+    .overlay {
+      position: absolute; inset: 0; background: rgba(6,16,30,0.75);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; font-size: 14px; font-weight: 600; color: #E2E8F0;
+    }
+    .actions { display: flex; gap: 10px; margin-bottom: 16px; }
+    .btn {
+      border: none; border-radius: 14px; padding: 15px 12px; font-size: 15px; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary { flex: 2; background: #006CB5; color: #fff; }
+    .btn-secondary { flex: 1; background: #0F1F36; color: #CBD5E1; border: 1px solid #1E3A5F; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .result-box { padding: 18px; border-radius: 20px; display: none; }
+    .result-ok { background: #092B24; border: 1px solid #10B981; }
+    .result-no { background: #2E131B; border: 1px solid #EF4444; }
+    .r-top { display: flex; justify-content: space-between; align-items: center; }
+    .r-status { font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: #94A3B8; text-transform: uppercase; }
+    .r-conf { font-size: 14px; font-weight: 800; color: #F8FAFC; }
+    .r-name { font-size: 24px; font-weight: 900; color: #fff; margin: 6px 0 8px 0; }
+    .bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,0.12); overflow: hidden; margin-bottom: 10px; }
+    .bar-fill { height: 100%; border-radius: 3px; transition: width 0.3s; }
+    .r-aviso { font-size: 13px; color: #CBD5E1; line-height: 1.4; }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .chip { background: rgba(255,255,255,0.09); padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; color: #E2E8F0; }
+    .chip-animal { background: rgba(245,158,11,0.22); }
+    .top-list { border-top: 1px solid rgba(255,255,255,0.1); margin-top: 12px; padding-top: 10px; font-size: 12px; color: #CBD5E1; }
+    .top-row { display: flex; justify-content: space-between; margin-bottom: 3px; }
+    canvas.hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">dV</div>
+      <div>
+        <div class="app-title">duocVision</div>
+        <div class="status-line">
+          <span id="statusDot" class="dot"></span>
+          <span id="statusText">Cargando motor local...</span>
+        </div>
+      </div>
+    </div>
+    <button id="installBtn" class="install-pill">📥 Instalar</button>
+  </div>
+
+  <input type="file" id="camInput" accept="image/*" capture="user" style="display:none;">
+  <input type="file" id="galInput" accept="image/*" style="display:none;">
+
+  <div class="scanner" onclick="document.getElementById('camInput').click()">
+    <div id="placeholder" class="empty">
+      <div class="scan-ico">📷</div>
+      <div class="empty-title">Toca para escanear</div>
+      <div class="empty-sub">Funciona 100% en tu celular · sin servidor</div>
+    </div>
+    <img id="previewImg" alt="Vista previa">
+    <canvas id="cropPreview" class="crop-mini" width="128" height="128"></canvas>
+    <div id="loadingOverlay" class="overlay">⏳ Analizando rostro y escena...</div>
+  </div>
+
+  <div class="actions">
+    <button id="camBtn" class="btn btn-primary" disabled onclick="document.getElementById('camInput').click()">📷 Escanear</button>
+    <button id="galBtn" class="btn btn-secondary" disabled onclick="document.getElementById('galInput').click()">🖼️ Galería</button>
+  </div>
+
+  <div id="resultBox" class="result-box">
+    <div class="r-top">
+      <span id="rStatus" class="r-status"></span>
+      <span id="rConf" class="r-conf"></span>
+    </div>
+    <div id="rName" class="r-name"></div>
+    <div class="bar"><div id="rBar" class="bar-fill"></div></div>
+    <div id="rAviso" class="r-aviso"></div>
+    <div id="rChips" class="chips"></div>
+    <div id="rTop" class="top-list"></div>
+  </div>
+
+  <canvas id="workCanvas" class="hidden"></canvas>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-tflite@0.0.1-alpha.10/dist/tf-tflite.min.js"></script>
+
+  <script type="module">
+    import { FilesetResolver, FaceLandmarker, ObjectDetector } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+
+    const THRESHOLD = 0.50;
+    const ANIMALES = { bird:"ave", cat:"gato", dog:"perro", horse:"caballo", sheep:"oveja", cow:"vaca", elephant:"elefante", bear:"oso", zebra:"cebra", giraffe:"jirafa" };
+    const OBJETOS_ES = {
+      "cell phone":"celular", "cup":"taza", "bottle":"botella", "book":"libro", "laptop":"notebook",
+      "remote":"control remoto", "toothbrush":"cepillo", "fork":"tenedor", "knife":"cuchillo",
+      "spoon":"cuchara", "wine glass":"copa", "bowl":"bowl", "scissors":"tijeras", "tie":"corbata",
+      "backpack":"mochila", "handbag":"cartera", "umbrella":"paraguas", "mouse":"mouse",
+      "keyboard":"teclado", "tv":"pantalla", "banana":"banana", "apple":"manzana", "sandwich":"sandwich",
+      "donut":"dona", "cake":"torta", "teddy bear":"peluche", "hair drier":"secador"
+    };
+
+    let tfliteModel = null, faceLandmarker = null, objectDetector = null, labels = [];
+    let deferredPrompt = null;
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const b = document.getElementById('installBtn');
+      b.style.display = 'inline-block';
+      b.onclick = async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        b.style.display = 'none';
+      };
+    });
+
+    const dot = document.getElementById('statusDot');
+    const stText = document.getElementById('statusText');
+    const camBtn = document.getElementById('camBtn');
+    const galBtn = document.getElementById('galBtn');
+
+    async function initModels() {
+      try {
+        stText.innerText = 'Cargando IA local (1/3)...';
+        labels = await (await fetch('./models/labels.json')).json();
+        tflite.setWasmPath('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-tflite@0.0.1-alpha.10/wasm/');
+        tfliteModel = await tflite.loadTFLiteModel('./models/modelo_128_rgb_v2.tflite');
+
+        stText.innerText = 'Cargando detector facial (2/3)...';
+        const vision = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+        faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
+          baseOptions: { modelAssetPath: './models/face_landmarker.task' },
+          runningMode: 'IMAGE', numFaces: 3, minFaceDetectionConfidence: 0.55, minFacePresenceConfidence: 0.55
+        });
+
+        stText.innerText = 'Cargando detector de escena (3/3)...';
+        objectDetector = await ObjectDetector.createFromOptions(vision, {
+          baseOptions: { modelAssetPath: './models/efficientdet_lite0.tflite' },
+          runningMode: 'IMAGE', scoreThreshold: 0.35, maxResults: 10
+        });
+
+        dot.className = 'dot ok';
+        stText.innerText = 'Modo local · Listo sin PC';
+        camBtn.disabled = false;
+        galBtn.disabled = false;
+      } catch (err) {
+        dot.className = 'dot err';
+        stText.innerText = 'Vista bloqueada · Modelo biométrico privado excluido';
+        const emptyTitle = document.querySelector('.empty-title');
+        const emptySub = document.querySelector('.empty-sub');
+        if (emptyTitle) emptyTitle.innerText = 'Acceso biométrico bloqueado';
+        if (emptySub) emptySub.innerText = 'El modelo entrenado y los datos personales están excluidos de esta versión pública por privacidad.';
+        console.warn('Modelo privado no disponible en repositorio público:', err);
+      }
+    }
+
+    function percentile(arr, p) {
+      const s = [...arr].sort((a, b) => a - b);
+      const idx = (p / 100) * (s.length - 1);
+      const lo = Math.floor(idx), hi = Math.ceil(idx);
+      return s[lo] + (s[hi] - s[lo]) * (idx - lo);
+    }
+
+    function analyzeScene(canvas, faceBox) {
+      if (!objectDetector) return null;
+      const det = objectDetector.detect(canvas);
+      let zone = null;
+      if (faceBox) {
+        const [l, t, r, b] = faceBox;
+        const fw = r - l, fh = b - t;
+        zone = [l - fw * 0.6, t - fh * 0.6, r + fw * 0.6, b + fh * 0.6];
+      }
+      let personas = 0;
+      const animales = [], objetos = [];
+      for (const d of (det.detections || [])) {
+        const cat = d.categories[0];
+        if (!cat) continue;
+        const name = cat.categoryName, score = Math.round(cat.score * 100);
+        if (name === 'person') { personas++; continue; }
+        if (ANIMALES[name]) { animales.push({ animal: ANIMALES[name], conf: score }); continue; }
+        let ubic = 'en la escena';
+        if (zone && d.boundingBox) {
+          const bb = d.boundingBox;
+          const ox1 = bb.originX, oy1 = bb.originY, ox2 = ox1 + bb.width, oy2 = oy1 + bb.height;
+          if (!(ox2 < zone[0] || ox1 > zone[2] || oy2 < zone[1] || oy1 > zone[3])) ubic = 'cerca de la cara';
+        }
+        objetos.push({ objeto: OBJETOS_ES[name] || name, conf: score, ubicacion: ubic });
+      }
+      objetos.sort((a, b) => (a.ubicacion !== 'cerca de la cara') - (b.ubicacion !== 'cerca de la cara') || b.conf - a.conf);
+      return { personas, animales, objetos };
+    }
+
+    function renderChips(esc) {
+      const container = document.getElementById('rChips');
+      container.innerHTML = '';
+      if (!esc) return;
+      const add = (txt, cls = 'chip') => {
+        const el = document.createElement('span'); el.className = cls; el.innerText = txt; container.appendChild(el);
+      };
+      add(esc.personas > 0 ? `👤 ${esc.personas} persona${esc.personas > 1 ? 's' : ''}` : '🚫 Sin personas');
+      esc.animales.forEach(a => add(`🐾 ${a.animal} (${a.conf}%)`, 'chip chip-animal'));
+      esc.objetos.slice(0, 3).forEach(o => add(`${o.ubicacion === 'cerca de la cara' ? '📍 ' : '• '}${o.objeto}`));
+    }
+
+    async function runAnalysis(img) {
+      if (!tfliteModel || !faceLandmarker) return;
+      document.getElementById('loadingOverlay').style.display = 'flex';
+      await new Promise(r => setTimeout(r, 40));
+      try {
+        const scale = Math.min(1, 800 / Math.max(img.width, img.height));
+        const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+        const wc = document.getElementById('workCanvas');
+        wc.width = w; wc.height = h;
+        wc.getContext('2d').drawImage(img, 0, 0, w, h);
+
+        const fRes = faceLandmarker.detect(wc);
+        const count = (fRes.faceLandmarks || []).length;
+        const box = document.getElementById('resultBox');
+        box.style.display = 'block';
+
+        if (count !== 1) {
+          const esc = analyzeScene(wc, null);
+          box.className = 'result-box result-no';
+          document.getElementById('rStatus').innerText = count === 0 ? 'SIN ROSTRO' : 'VARIOS ROSTROS';
+          document.getElementById('rConf').innerText = '';
+          document.getElementById('rName').innerText = count === 0 ? 'No se detectó rostro' : 'Varios rostros';
+          document.getElementById('rBar').style.width = '0%';
+          let aviso = count > 1 ? 'Usa una fotografía individual.' : 'No se encontró un rostro completo.';
+          if (count === 0 && esc) {
+            aviso = esc.personas > 0 ? 'Se ve una persona pero no su rostro completo.' : 'No se detecta ninguna persona en la foto.';
+          }
+          document.getElementById('rAviso').innerText = aviso;
+          renderChips(esc);
+          document.getElementById('rTop').innerHTML = '';
+          return;
+        }
+
+        const marks = fRes.faceLandmarks[0];
+        const xs = marks.map(p => p.x * w), ys = marks.map(p => p.y * h);
+        const left = percentile(xs, 1), right = percentile(xs, 99);
+        const top = percentile(ys, 1), bottom = percentile(ys, 99);
+        const cx = (left + right) / 2, cy = (top + bottom) / 2;
+        const side = Math.max((right - left) * 1.6, (bottom - top) * 1.42);
+        const l = Math.round(cx - side / 2), t = Math.round(cy - side / 2);
+
+        const cropCanvas = document.getElementById('cropPreview');
+        cropCanvas.style.display = 'block';
+        const cctx = cropCanvas.getContext('2d');
+        cctx.fillStyle = 'rgb(96,96,96)';
+        cctx.fillRect(0, 0, 128, 128);
+        cctx.drawImage(wc, l, t, side, side, 0, 0, 128, 128);
+
+        const probs = tf.tidy(() => {
+          const tImg = tf.browser.fromPixels(cropCanvas).toFloat().div(255.0).expandDims(0);
+          return Array.from(tfliteModel.predict(tImg).dataSync());
+        });
+
+        const indexed = probs.map((p, i) => ({ nombre: labels[i] || `Clase ${i}`, conf: p })).sort((a, b) => b.conf - a.conf);
+        const best = indexed[0], ok = best.conf >= THRESHOLD, pct = Math.round(best.conf * 100);
+        const esc = analyzeScene(wc, [l, t, l + side, t + side]);
+
+        box.className = 'result-box ' + (ok ? 'result-ok' : 'result-no');
+        document.getElementById('rStatus').innerText = ok ? 'IDENTIFICADO' : 'NO REGISTRADO';
+        document.getElementById('rConf').innerText = pct + '%';
+        document.getElementById('rName').innerText = ok ? best.nombre : 'Persona no registrada';
+        const bar = document.getElementById('rBar');
+        bar.style.width = Math.max(4, pct) + '%';
+        bar.style.background = ok ? '#34D399' : '#F87171';
+        document.getElementById('rAviso').innerText = ok ? 'Reconocido localmente en el dispositivo' : `Confianza (${pct}%) bajo el umbral (${THRESHOLD*100}%)`;
+        renderChips(esc);
+        document.getElementById('rTop').innerHTML = indexed.slice(0, 3).map(c =>
+          `<div class="top-row"><span>${c.nombre}</span><strong>${(c.conf*100).toFixed(1)}%</strong></div>`
+        ).join('');
+      } finally {
+        document.getElementById('loadingOverlay').style.display = 'none';
+      }
+    }
+
+    function onFileChange(input) {
+      if (!input.files || !input.files[0]) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const prev = document.getElementById('previewImg');
+          prev.src = img.src; prev.style.display = 'block';
+          document.getElementById('placeholder').style.display = 'none';
+          runAnalysis(img);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+
+    document.getElementById('camInput').addEventListener('change', (e) => onFileChange(e.target));
+    document.getElementById('galInput').addEventListener('change', (e) => onFileChange(e.target));
+    initModels();
+  </script>
+</body>
+</html>
